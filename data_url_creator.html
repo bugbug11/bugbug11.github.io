@@ -1,0 +1,63 @@
+<!DOCTYPE html>
+<html>
+<head>
+  <title>Data URL getter</title>
+</head>
+<body>
+  <input type="file" id="fileInput">
+  <br>
+  <table>
+    <tr>
+    <td>
+      <progress id="conversionProgress" max="1" step="0.01" value="0" style="width:100%"></progress></td>
+    </td>
+  </tr>
+  <tr>
+    <td>
+      <textarea id="dataOutput" cols="60" rows="30" style="resize:none;" readonly></textarea>
+    </td>
+    <td>
+      <iframe id="preview" style="border: solid thin #767676; background: white;"></iframe>
+    </td>
+  </tr>
+  <tr>
+    <td>
+      <button onclick="preview.requestFullscreen()">Fullscreen preview</button>
+    </td>
+  </tr>
+</table>
+<script>
+const fileInput = document.getElementById("fileInput");
+const conversionProgress = document.getElementById("conversionProgress");
+const dataOutput = document.getElementById("dataOutput");
+const reader = new FileReader();
+const preview = document.getElementById("preview");
+const unsupportedTypes=["","application/x-msdownload","application/vnd.openxmlformats-officedocument.wordprocessingml.document","application/x-zip-compressed","application/vnd.ms-pki.seccat"];
+var file;
+preview.height = dataOutput.clientHeight;
+preview.width = dataOutput.clientWidth;
+reader.onprogress = (event)=> {
+	conversionProgress.value = event.loaded/event.total;
+};
+reader.onerror = (event)=>{
+	window.alert("An error has occurred, please try again.");
+};
+reader.onload=(event)=>{
+	dataOutput.value = event.target.result;
+	if (dataOutput.value=="") {
+		dataOutput.value = "File size too large. Please use a smaller file.";
+	} else {
+		if (unsupportedTypes.includes(file.type)) {
+			preview.src = "data:text/plain;base64,Tm8gcHJldmlldyBhdmFpbGFibGUu";
+		} else {
+			preview.src = event.target.result;
+		};
+	};
+};
+fileInput.addEventListener("change", (event)=>{
+	window.file = event.target.files[0];
+	reader.readAsDataURL(file);
+});
+</script>
+</body>
+</html>
